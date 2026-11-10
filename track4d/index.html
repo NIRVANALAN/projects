@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track4D: Representing Dense 3D Tracking for Video Diffusion Models</title>
+  <meta name="description" content="Track4D repurposes a pretrained video diffusion model for dense 3D point tracking by writing 3D tracks as videos.">
+  <meta name="keywords" content="Track4D, dense 3D tracking, video diffusion, 4D reconstruction, point tracking">
+  <meta name="author" content="Yushi Lan, Zeren Jiang, Kelvin Li, Xingang Pan, Chuanxia Zheng, Andrea Vedaldi">
+  <meta name="theme-color" content="#ffffff">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Track4D: Representing Dense 3D Tracking for Video Diffusion Models">
+  <meta property="og:description" content="Dense 3D point tracking with a pretrained video diffusion model, by representing 3D tracks as videos.">
+  <meta property="og:url" content="https://nirvanalan.github.io/projects/track4d/">
+  <meta property="og:image" content="https://nirvanalan.github.io/projects/track4d/static/images/demo-poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Track4D">
+  <meta name="twitter:description" content="Representing dense 3D tracking for video diffusion models.">
+  <meta name="twitter:image" content="https://nirvanalan.github.io/projects/track4d/static/images/demo-poster.jpg">
+
+  <meta name="citation_title" content="Track4D: Representing Dense 3D Tracking for Video Diffusion Models">
+  <meta name="citation_author" content="Lan, Yushi">
+  <meta name="citation_author" content="Jiang, Zeren">
+  <meta name="citation_author" content="Li, Kelvin">
+  <meta name="citation_author" content="Pan, Xingang">
+  <meta name="citation_author" content="Zheng, Chuanxia">
+  <meta name="citation_author" content="Vedaldi, Andrea">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="Advances in Neural Information Processing Systems">
+  <meta name="citation_pdf_url" content="static/pdfs/track4d-paper.pdf">
+
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="static/css/project.css?v=20261110">
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <aside class="contents-sidebar" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <nav>
+      <ul>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#representations">Tracks as videos</a></li>
+        <li><a href="#benchmarks">Benchmarks</a></li>
+        <li><a href="#tracks3d">3D trajectories</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="#takeaway">Takeaway</a></li>
+        <li><a href="#acknowledgements">Acknowledgements</a></li>
+        <li><a href="#references">References</a></li>
+        <li><a href="#citation">BibTeX</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <nav class="topbar" aria-label="Page sections">
+    <div class="page-width nav-inner">
+      <a class="wordmark" href="#top"><img src="static/images/favicon.svg" alt="" width="28" height="28">Track4D</a>
+      <div class="nav-links">
+        <a href="#representations">Representations</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#overview">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#citation">BibTeX</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <header class="paper-header page-width">
+      <h1><span class="project-name"><img class="project-logo" src="static/images/track4d-logo.webp" alt="Track4D" width="640" height="322"></span><span class="project-title">Representing Dense 3D Tracking<br class="wide-only"> for Video Diffusion Models</span></h1>
+
+      <div class="authors">
+        <span><a href="https://nirvanalan.github.io/" target="_blank" rel="noopener">Yushi Lan</a><sup>1</sup></span>
+        <span><a href="https://jzr99.github.io/" target="_blank" rel="noopener">Zeren Jiang</a><sup>1</sup></span>
+        <span><a href="https://kelvinzli.github.io/" target="_blank" rel="noopener">Kelvin Li</a><sup>1</sup></span>
+        <br class="author-break">
+        <span><a href="https://xingangpan.github.io/" target="_blank" rel="noopener">Xingang Pan</a><sup>2</sup></span>
+        <span><a href="https://chuanxiaz.com/" target="_blank" rel="noopener">Chuanxia Zheng</a><sup>2</sup></span>
+        <span><a href="https://www.robots.ox.ac.uk/~vedaldi/" target="_blank" rel="noopener">Andrea Vedaldi</a><sup>1</sup></span>
+      </div>
+
+      <div class="affiliations">
+        <span><sup>1</sup>Visual Geometry Group, University of Oxford</span>
+        <span><sup>2</sup>Nanyang Technological University</span>
+      </div>
+      <p class="paper-kicker">NeurIPS 2026</p>
+      <p class="paper-lead">One video. Point maps as a scaffold. Dense 3D tracks, written as a video.</p>
+
+      <div class="paper-links">
+        <a href="static/pdfs/track4d-paper.pdf" target="_blank" rel="noopener">Paper</a>
+        <a href="https://github.com/NIRVANALAN/Track4D" target="_blank" rel="noopener">Code</a>
+        <a href="#demo">Video</a>
+        <a href="#representations">Explore videos <span aria-hidden="true">↗</span></a>
+        <a class="secondary-link" href="#benchmarks">Benchmarks <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <section id="demo" class="demo page-width" aria-label="Track4D demo video">
+      <div class="demo-player">
+        <video data-demo-video data-file="track4d_project_demo_silent_v12.mp4" muted playsinline controls preload="metadata" poster="static/images/demo-poster.jpg" aria-label="Track4D demo video, 1 minute 37 seconds, no sound"></video>
+      </div>
+    </section>
+
+    <section id="overview" class="section alt-section">
+      <div class="page-width">
+        <p class="section-eyebrow">Overview</p>
+        <h2>Dense 3D tracking, written as video.</h2>
+        <p class="abstract-text">
+          Track4D turns a pretrained video diffusion model into a dense 3D point tracker. Labelled 3D tracks are scarce, but a video model has seen millions of videos; the question is how to write the tracks as a video it can generate. We compare two ways. <span class="key">RTV</span> stores, for every pixel of the query frame, its 3D offset at each later time; adding the offsets to the query-frame point map gives the 3D tracks directly. <span class="key">NCMV</span> colours every point by its normalized 3D position at the query frame and keeps that colour as the point moves; it looks more like a natural video and is easier to learn, but a 2D tracker is needed to read the tracks out. Both are generated by a frozen Wan model adapted with LoRA, conditioned on point maps from an off-the-shelf 3D reconstructor as a <span class="key">geometric scaffold</span>. Learning motion from only 5,600 synthetic Kubric clips, Track4D-RTV tracks zero-shot on PointOdyssey, ADT, PStudio and Dynamic Replica, and on the held-out dense Kubric split it reaches 0.336 APD against 0.047 for St4RTrack and 0.288 for TraceAnything. A third readout, Track4D-Reg, regresses the offsets without the video decoder, so it can learn from sparse labels; it outperforms the concurrent TrackCraft3R on most benchmark/geometry pairs, but is limited by the input geometry. Below: the two representations on DAVIS and robot videos, benchmark results, dense 3D tracks and the method.
+        </p>
+      </div>
+    </section>
+
+    <section class="teaser page-width" aria-labelledby="teaser-title">
+      <h2 id="teaser-title" class="visually-hidden">Track4D teaser</h2>
+      <div class="teaser-mosaic" data-teaser></div>
+      <p class="teaser-caption">Each tile: the dense 3D tracks of <strong>Track4D-RTV</strong> on a <strong>DAVIS</strong> clip (inset), every trajectory from frame 0 to the current frame, over point clouds from VGGT-&Omega;. No ground truth is used.</p>
+    </section>
+
+    <section id="representations" class="section">
+      <div class="page-width">
+        <p class="section-eyebrow">01 / Representations</p>
+        <h2>Two ways to write 3D tracks as a video</h2>
+        <p class="section-intro">A video diffusion model generates videos, so the tracks must become one. The paper compares two representations inside the same joint model.</p>
+        <div class="takeaway-points">
+          <p><strong>RTV: where each point goes.</strong> Every pixel of the query frame stores its 3D offset at time <i>t</i>, in log space so that static regions stay exactly zero. Adding the offsets to the query-frame point map gives the 3D tracks directly. RTV is the output we recommend.</p>
+          <p><strong>NCMV: what each point is.</strong> Every pixel is coloured by the normalized 3D coordinate of its point at the query time, and keeps that colour as it moves. This looks more like a natural video and is easier for the model to learn, but recovering 3D tracks needs a 2D tracker (CoTracker3) and lifting with the point maps.</p>
+        </div>
+        <figure class="rep-explorer" data-rep-explorer>
+          <div class="rx-cases" aria-label="Clips"></div>
+          <div class="rx-stage">
+            <div class="rx-in">
+              <p class="rx-label"><i class="is-in"></i>Input</p>
+              <video class="rx-src" muted loop playsinline preload="metadata" aria-label="Input video"></video>
+              <dl class="rx-key">
+                <dt>RTV &middot; where each point goes</dt>
+                <dd>Each pixel of the query frame stores its 3D offset at time <i>t</i>. Grey: the point has not moved.</dd>
+                <dt>NCMV &middot; what each point is</dt>
+                <dd>Each foreground point keeps one colour, its normalized 3D position at the query frame. Black: background.</dd>
+              </dl>
+            </div>
+            <div class="rx-out">
+              <p class="rx-label"><i class="is-out"></i>Output <span>drag to compare</span></p>
+              <div class="rep-split">
+                <video class="rep-rtv" muted loop playsinline preload="metadata" aria-label="Track4D-RTV output"></video>
+                <video class="rep-ncmv" muted loop playsinline preload="metadata" aria-label="Track4D-NCMV output"></video>
+                <span class="rx-tag">Track4D-RTV</span><span class="rx-tag is-right">Track4D-NCMV</span>
+                <span class="rep-handle" aria-hidden="true"></span>
+                <input type="range" min="0" max="100" value="50" aria-label="Drag to compare Track4D-RTV (left) with Track4D-NCMV (right)">
+              </div>
+            </div>
+          </div>
+          <figcaption class="rx-note"></figcaption>
+        </figure>
+        <h3 class="gallery-subheading">NCMV on robot videos</h3>
+        <figure class="rep-explorer" data-robot-explorer>
+          <div class="rx-cases" aria-label="Robot clips"></div>
+          <div class="rx-stage is-even">
+            <div class="rx-in">
+              <p class="rx-label"><i class="is-in"></i>Input</p>
+              <video class="rx-src" muted loop playsinline preload="metadata" aria-label="Input robot video"></video>
+            </div>
+            <div class="rx-out">
+              <p class="rx-label"><i class="is-out"></i>Track4D-NCMV</p>
+              <video class="rx-src" muted loop playsinline preload="metadata" aria-label="Track4D-NCMV output"></video>
+            </div>
+          </div>
+          <figcaption class="rx-note"></figcaption>
+        </figure>
+        <figure class="pipeline-figure">
+          <video src="static/videos/track4d-representations.mp4" poster="static/videos/track4d-representations.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="Animated figure: rows of DAVIS frames appear one by one, RGB, then the RTV offsets, the NCMV canonical coordinates and the recovered 3D track positions"></video>
+          <figcaption><strong>Two video representations of dense 3D tracking on DAVIS.</strong> Rows show RGB, RTV offsets, NCMV canonical coordinates, and recovered XYZ tracks. Adding inverse-normalized RTV offsets to the query-frame point map recovers the tracks. All predictions are Track4D outputs.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="benchmarks" class="section">
+      <div class="page-width">
+        <p class="section-eyebrow">02 / Benchmarks</p>
+        <h2>Sparse 3D point tracking</h2>
+        <p class="section-intro">APD&uarr; and EPE&darr; after Sim(3) alignment, on all points (PStudio: dynamic points). Bold and underline mark the best and second-best results.</p>
+        <div class="results-table" role="region" aria-label="Sparse 3D tracking results" tabindex="0">
+          <table>
+            <thead>
+              <tr><th rowspan="2">Method</th><th colspan="2">PointOdyssey</th><th colspan="2">ADT</th><th colspan="2">PStudio (Dyn)</th><th colspan="2">Dynamic Replica</th></tr>
+              <tr><th>APD&uarr;</th><th>EPE&darr;</th><th>APD&uarr;</th><th>EPE&darr;</th><th>APD&uarr;</th><th>EPE&darr;</th><th>APD&uarr;</th><th>EPE&darr;</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>CoTracker3 + VGGT</td><td>0.6165</td><td>0.4721</td><td>0.8303</td><td>0.1664</td><td>0.7579</td><td>0.2031</td><td>0.6319</td><td>0.3842</td></tr>
+              <tr><td>SpaTrackerV2</td><td>0.2655</td><td>1.1016</td><td>0.5594</td><td>0.5158</td><td>0.5325</td><td>0.4211</td><td>0.6264</td><td>0.4052</td></tr>
+              <tr><td>St4RTrack</td><td>0.6751</td><td>0.3126</td><td>0.7848</td><td>0.1990</td><td>0.8002</td><td>0.1709</td><td>0.7353</td><td>0.2651</td></tr>
+              <tr><td>TraceAnything</td><td>0.2629</td><td>1.1003</td><td>0.8156</td><td>0.1773</td><td>0.6469</td><td>0.3085</td><td>0.3766</td><td>0.7415</td></tr>
+              <tr class="group-start"><td>Any4D</td><td>0.5332</td><td>0.6213</td><td>0.7955</td><td>0.1787</td><td>0.7702</td><td>0.1971</td><td>0.7484</td><td>0.2647</td></tr>
+              <tr><td>V-DPM</td><td><b>0.8350</b></td><td><b>0.1726</b></td><td><u>0.8880</u></td><td><b>0.1109</b></td><td><b>0.9180</b></td><td><b>0.0916</b></td><td><b>0.8065</b></td><td><b>0.2032</b></td></tr>
+              <tr><td>TrackCraft3R</td><td>0.7904</td><td>0.2227</td><td>0.8874</td><td>0.1163</td><td>0.8418</td><td>0.1400</td><td>0.7839</td><td>0.2289</td></tr>
+              <tr class="group-start ours"><td>Track4D-RTV</td><td>0.7786</td><td>0.2289</td><td><b>0.8920</b></td><td><u>0.1130</u></td><td>0.8101</td><td>0.1596</td><td>0.7751</td><td>0.2374</td></tr>
+              <tr class="ours"><td>Track4D-Reg</td><td><u>0.8050</u></td><td><u>0.2078</u></td><td>0.8854</td><td>0.1168</td><td><u>0.8572</u></td><td><u>0.1311</u></td><td><u>0.7871</u></td><td><u>0.2284</u></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note"><strong>Competitive, not best.</strong> Track4D-RTV learns motion only from 5,600 synthetic Kubric clips and is evaluated zero-shot. It does not top the table, but it is competitive with methods trained on larger and more diverse 3D data: the pretrained video model makes learning from little tracking data possible. <strong>A separate head helps.</strong> Track4D-Reg replaces the video decoder with a separate regression head and is trained on more data; it improves over Track4D-RTV on three of the four benchmarks. Details and more results are in the paper.</p>
+        <h3><span class="sub-num">2.1</span>Predicted trajectories, benchmarks and in the wild</h3>
+        <p class="table-note">TrackCraft3R and Track4D-Reg on the same STream3R geometry and queries, drawn the same way (12-frame fading trails). First one sequence per benchmark with its ground truth: each prediction keeps its original full-sequence, query-visible closed-form Sim(3) scorer alignment, and the display subset is selected after alignment. Then 13 DAVIS clips without ground truth: tracks are projected with the STream3R cameras, one query per grid cell, with no Sim(3), smoothing or jump filter. These are individual examples, not new benchmark averages.</p>
+        <div data-gallery="tracks2d"></div>
+        <h3><span class="sub-num">2.2</span>A shared 3D view</h3>
+        <p class="table-note">Input, St4RTrack, TraceAnything, Any4D, TrackCraft3R and Track4D, in reading order. Each method is aligned by the same full-sequence scorer protocol; all six panels share a fixed camera and query subset. Track4D is the RTV readout. No per-method zoom, smoothing or jump filter is applied.</p>
+        <details class="baseline-compare"><summary>Show the comparison with five baselines</summary>
+        <div data-gallery="benchmarks3d"></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="tracks3d" class="section alt-section">
+      <div class="gallery-width">
+        <p class="section-eyebrow">03 / Trajectories in 3D</p>
+        <h2>Dense 3D tracks, side by side</h2>
+        <p class="section-intro">The three Track4D readouts on DAVIS clips, shown as on the TrackCraft3R project page: the RGB point clouds and every selected trajectory from frame 0 to the current frame. Use the switch to compare with the concurrent TrackCraft3R on the same point maps.</p>
+        <p class="table-note">All methods shown together use the same VGGT-&Omega; point maps, queries, colours and camera path. Queries: the 9.5% of a stride-4 pixel grid with the largest mean predicted motion of the methods shown together (at most 2,000). NCMV tracks are read with CoTracker3 on the generated NCMV and lifted with the same VGGT-&Omega; point maps, holding the last position when the point is not visible. No ground truth, Sim(3), smoothing or jump filter; only the point clouds are cleaned of depth edges.</p>
+        <figure class="rep-explorer" data-dense-explorer>
+          <div class="rx-cases" aria-label="DAVIS clips"></div>
+          <div class="rx-stage is-wide">
+            <div class="rx-in">
+              <p class="rx-label"><i class="is-in"></i>Input</p>
+              <video class="rx-src" muted loop playsinline preload="none" aria-label="Input DAVIS video"></video>
+            </div>
+            <div class="rx-out">
+              <p class="rx-label"><i class="is-out"></i>Output
+                <span class="rx-modes" role="group" aria-label="Compare">
+                  <button type="button" data-dense-mode="trio" aria-pressed="true">RTV &middot; NCMV &middot; Reg</button>
+                  <button type="button" data-dense-mode="rtv" aria-pressed="false">RTV vs TrackCraft3R</button>
+                  <button type="button" data-dense-mode="reg" aria-pressed="false">Reg vs TrackCraft3R</button>
+                </span></p>
+              <div class="rx-pair">
+                <video muted loop playsinline preload="none" aria-label="Dense 3D tracks: Track4D (left) and TrackCraft3R (right)"></video>
+                <span class="rx-tag is-ours">Track4D-RTV (ours)</span><span class="rx-tag is-half">TrackCraft3R</span>
+              </div>
+              <div class="rx-trio" hidden>
+                <div><video muted loop playsinline preload="none" aria-label="Dense 3D tracks: Track4D-RTV"></video><span class="rx-tag is-ours">Track4D-RTV</span></div>
+                <div><video muted loop playsinline preload="none" aria-label="Dense 3D tracks: Track4D-NCMV"></video><span class="rx-tag is-ours">Track4D-NCMV</span></div>
+                <div><video muted loop playsinline preload="none" aria-label="Dense 3D tracks: Track4D-Reg"></video><span class="rx-tag is-ours">Track4D-Reg</span></div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="rx-note"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="method" class="section alt-section">
+      <div class="page-width">
+        <p class="section-eyebrow">How it works</p>
+        <h2>A frozen video model, a point-map scaffold, a LoRA.</h2>
+        <p class="section-intro">A reconstructor supplies point maps. The video model, adapted with LoRA, generates the tracks as RTV and NCMV videos, or regresses the residual directly.</p>
+        <figure class="pipeline-figure">
+          <!-- Per-readout clips (static/videos/track4d-method-{rtv,ncmv,reg}.mp4): the switcher appears only once at least one exists. -->
+          <div class="method-tabs" role="group" aria-label="Readout" hidden>
+            <button type="button" data-method-tab="rtv" data-caption="A frozen reconstructor supplies point maps; the LoRA-adapted video DiT denoises the RTV latent (jointly with NCMV by default) and the VAE decodes it. Adding the inverse-normalized offsets to the query-frame point map gives the 3D tracks.">RTV</button>
+            <button type="button" data-method-tab="ncmv" data-caption="The diagram is the paper's joint model; the clips come from the separately trained 512&times;512 NCMV model, which takes the video only. The decoded NCMV labels each pixel with its canonical coordinate; 3D tracks need a 2D tracker (CoTracker3) and lifting with the VGGT-&Omega; point maps.">NCMV</button>
+            <button type="button" data-method-tab="reg" data-caption="Point maps enter through a patch encoder, a private motion expert attends jointly with the video DiT, and a DPT head reads the residuals without the output VAE.">Regression</button>
+          </div>
+          <div class="method-video"><video data-method-video muted loop playsinline controls preload="metadata" poster="static/images/method-overview-anim.jpg" aria-label="Animated Track4D overview: the generative and regression readouts build up stage by stage with PStudio basketball_13 playing in every slot" src="static/videos/method-overview.mp4"></video><span class="method-focus" data-method-focus hidden></span></div>
+          <figcaption data-method-caption><strong>(a) Generative readout.</strong> A frozen reconstructor supplies point maps <b>P</b>; the video VAE encodes them with video <b>V</b> into condition <b>C</b>. The LoRA-adapted video DiT denoises the RTV and NCMV latents, jointly by default, and the VAE decodes the videos. Hatched targets are noised in training and start from Gaussian noise at inference. Adding inverse-normalized RTV offsets to the query-frame point map gives 3D tracks; NCMV requires 2D tracking and lifting. <strong>(b) Regression readout.</strong> Point maps enter through a patch encoder, a private motion expert attends jointly with the video DiT, and a DPT head reads residuals without the output VAE. Flames denote trained modules, snowflakes frozen modules. <a href="static/images/method-overview.webp" target="_blank" rel="noopener" data-zoom data-zoom-alt="Track4D method figure at full resolution">Full-resolution figure</a></figcaption>
+        </figure>
+        <h3 class="gallery-subheading">Behind the scenes</h3>
+        <p class="section-intro">Seven stages, from the input video to the tracks. Select a stage to read what happens there and to outline it on the figure above; while the figure builds, the strip follows it.</p>
+        <div class="bts" data-bts data-bts-image="static/images/method-overview.webp?v=20261110" data-bts-size="4525,2834">
+          <div class="bts-strip" role="tablist" aria-label="Pipeline stages">
+            <button type="button" role="tab" data-bts-step="0" data-crop="40,300,380,500"><span class="bts-img"></span><span class="bts-name"><span class="bts-no">01</span> Input video</span></button>
+            <button type="button" role="tab" data-bts-step="1" data-crop="400,240,1040,560"><span class="bts-img"></span><span class="bts-name"><span class="bts-no">02</span> Point maps</span></button>
+            <button type="button" role="tab" data-bts-step="2" data-crop="1480,320,800,1140"><span class="bts-img"></span><span class="bts-name"><span class="bts-no">03</span> Condition</span></button>
+            <button type="button" role="tab" data-bts-step="3" data-crop="2280,300,480,1000"><span class="bts-img"></span><span class="bts-name"><span class="bts-no">04</span> Video DiT</span></button>
+            <button type="button" role="tab" data-bts-step="4" data-crop="2800,320,600,1120"><span class="bts-img"></span><span class="bts-name"><span class="bts-no">05</span> RTV and NCMV</span></button>
+            <button type="button" role="tab" data-bts-step="5" data-crop="3420,440,1105,960"><span class="bts-img"></span><span class="bts-name"><span class="bts-no">06</span> Dense 3D tracks</span></button>
+            <button type="button" role="tab" data-bts-step="6" data-crop="1580,1760,1860,700"><span class="bts-img"></span><span class="bts-name"><span class="bts-no">07</span> Regression</span></button>
+          </div>
+          <div class="bts-detail" role="tabpanel" aria-live="polite">
+            <p data-bts-text="0" hidden><b>Input video.</b> One monocular video. The query points are the pixels of the first frame.</p>
+            <p data-bts-text="1" hidden><b>Point maps.</b> A frozen 3D reconstructor (STream3R or VGGT-&Omega;) turns the video into per-frame point maps <b>P</b>, the geometric scaffold.</p>
+            <p data-bts-text="2" hidden><b>Condition.</b> The frozen Wan VAE encodes the video and the point maps into the condition <b>C</b>; the RTV and NCMV latents start from noise.</p>
+            <p data-bts-text="3" hidden><b>Video DiT.</b> Wan2.1-I2V-14B with rank-64 LoRA denoises the RTV and NCMV latents, jointly by default.</p>
+            <p data-bts-text="4" hidden><b>RTV and NCMV.</b> The VAE decodes two 3-channel videos: RTV, the log-normalized 3D offset of every query-frame pixel at each time, and NCMV, the normalized coordinate of each point at the query frame.</p>
+            <p data-bts-text="5" hidden><b>Dense 3D tracks.</b> Adding the inverse-normalized RTV offsets to the query-frame point map P<sub>0</sub>(t<sub>0</sub>) gives the tracks directly; NCMV needs a 2D tracker (CoTracker3) and lifting with the point maps.</p>
+            <p data-bts-text="6" hidden><b>Regression readout (Track4D-Reg).</b> The point maps enter through a patch encoder, a private motion expert attends jointly with the Wan2.2-5B world expert, and a DPT head regresses the residual in one pass, without the output VAE.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="takeaway" class="section">
+      <div class="page-width">
+        <p class="section-eyebrow">Takeaway</p>
+        <h2>The prior transfers, if the representation is right.</h2>
+        <blockquote class="takeaway-quote">Video diffusion priors transfer to dense 3D tracking with the right representation: RTV is the cleaner deployment path, and NCMV an auxiliary probe and training target.</blockquote>
+        <ol class="takeaway-points takeaway-list">
+          <li><strong>Little data, strong prior.</strong> Learning motion from only 5,600 synthetic Kubric clips, Track4D-RTV is competitive zero-shot on PointOdyssey, ADT, PStudio and Dynamic Replica, and on the held-out dense Kubric split it reaches 0.336 APD against 0.047 for St4RTrack and 0.288 for TraceAnything.</li>
+          <li><strong>Write the tracks as a video.</strong> A pretrained video diffusion model can generate dense 3D tracks once they are written as a video. RTV, the 3D offset of every query-frame pixel, gives the tracks directly; NCMV, a canonical colour per point, is easier to learn but needs a 2D tracker to read out.</li>
+          <li><strong>Remove the output VAE.</strong> Regressing the residual from the video features instead of decoding a video admits sparse supervision and more training data (Track4D-Reg). Its accuracy is then limited mainly by the input point maps.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="acknowledgements" class="section closing">
+      <div class="page-width">
+        <h2>Acknowledgements</h2>
+        <p class="closing-copy">This research was supported by the Sony Research Award Programme 2024 and ERC CoG UNION (101001212). We thank Isambard-AI for its support, and <a href="https://yihangluo.com/" target="_blank" rel="noopener">Yihang Luo</a>, <a href="https://gabrijel-boduljak.com/" target="_blank" rel="noopener">Gabrijel Boduljak</a> and <a href="https://xizaoqu.github.io/" target="_blank" rel="noopener">Zeqi Xiao</a> for their discussion.</p>
+      </div>
+    </section>
+
+    <section id="concurrent-works" class="section closing">
+      <div class="page-width">
+        <h2>Concurrent works</h2>
+        <ul class="concurrent-list closing-copy">
+          <li><a href="https://genception.github.io/" target="_blank" rel="noopener">GenCeption</a> shows that a pretrained video generation model can serve as a general-purpose vision learner, with one model for depth, surface normals, camera pose, segmentation and 3D keypoints; Track4D focuses on dense 3D tracking and on how to represent it as video.</li>
+          <li><a href="https://cvlab-kaist.github.io/TrackCraft3r/" target="_blank" rel="noopener">TrackCraft3R</a> also repurposes a video diffusion transformer for dense 3D tracking; Track4D compares two video representations of the tracks and adds a regression readout, which we compare with TrackCraft3R on the same geometry.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="references" class="section closing">
+      <div class="page-width">
+        <h2>References</h2>
+        <ul class="reference-list">
+          <li>Feng et al. <a href="https://st4rtrack.github.io/" target="_blank" rel="noopener">St4RTrack: Simultaneous 4D Reconstruction and Tracking in the World.</a> ICCV, 2025.</li>
+          <li>Greff et al. <a href="https://github.com/google-research/kubric" target="_blank" rel="noopener">Kubric: A Scalable Dataset Generator.</a> CVPR, 2022.</li>
+          <li>Joo et al. <a href="http://domedb.perception.cs.cmu.edu/" target="_blank" rel="noopener">Panoptic Studio: A Massively Multiview System for Social Interaction Capture.</a> TPAMI, 2019.</li>
+          <li>Karaev et al. <a href="https://cotracker3.github.io/" target="_blank" rel="noopener">CoTracker3: Simpler and Better Point Tracking by Pseudo-Labelling Real Videos.</a> ICCV, 2025.</li>
+          <li>Karaev et al. <a href="https://dynamic-stereo.github.io/" target="_blank" rel="noopener">DynamicStereo: Consistent Dynamic Depth from Stereo Videos.</a> CVPR, 2023.</li>
+          <li>Karhade et al. <a href="https://any-4d.github.io/" target="_blank" rel="noopener">Any4D: Unified Feed-Forward Metric 4D Reconstruction.</a> CVPR Workshops, 2026.</li>
+          <li>Liu et al. <a href="https://trace-anything.github.io/" target="_blank" rel="noopener">Trace Anything: Representing Any Video in 4D via Trajectory Fields.</a> ICLR, 2026.</li>
+          <li>Nam et al. <a href="https://cvlab-kaist.github.io/TrackCraft3r/" target="_blank" rel="noopener">TrackCraft3R: Repurposing Video Diffusion Transformers for Dense 3D Tracking.</a> NeurIPS, 2026.</li>
+          <li>Pan et al. <a href="https://www.projectaria.com/datasets/adt/" target="_blank" rel="noopener">Aria Digital Twin: A New Benchmark Dataset for Egocentric 3D Machine Perception.</a> ICCV, 2023.</li>
+          <li>Perazzi et al. <a href="https://davischallenge.org/" target="_blank" rel="noopener">A Benchmark Dataset and Evaluation Methodology for Video Object Segmentation.</a> CVPR, 2016.</li>
+          <li>Sucar et al. <a href="https://www.robots.ox.ac.uk/~vgg/research/vdpm/" target="_blank" rel="noopener">V-DPM: 4D Video Reconstruction with Dynamic Point Maps.</a> CVPR, 2026.</li>
+          <li>Wan Team. <a href="https://github.com/Wan-Video/Wan2.1" target="_blank" rel="noopener">Wan: Open and Advanced Large-Scale Video Generative Models.</a> arXiv, 2025.</li>
+          <li>Wang et al. <a href="https://genception.github.io/" target="_blank" rel="noopener">Video Generation Models are General-Purpose Vision Learners.</a> ECCV, 2026.</li>
+          <li>Zheng et al. <a href="https://pointodyssey.com/" target="_blank" rel="noopener">PointOdyssey: A Large-Scale Synthetic Dataset for Long-Term Point Tracking.</a> ICCV, 2023.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="citation" class="section closing">
+      <div class="page-width">
+        <h2>BibTeX</h2>
+        <div class="bibtex">
+          <button type="button" data-copy-bibtex aria-live="polite">Copy</button>
+          <pre id="bibtex"><code>@inproceedings{lan2026track4d,
+  title     = {{Track4D}: Representing Dense {3D} Tracking for
+               Video Diffusion Models},
+  author    = {Lan, Yushi and Jiang, Zeren and Li, Kelvin and
+               Pan, Xingang and Zheng, Chuanxia and Vedaldi, Andrea},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="text-width">
+      <p>
+        Visual identity: <a href="https://nirvanalan.github.io/">Yushi Lan</a>. Layout: the <a href="https://nirvanalan.github.io/projects/holo4d/">Holo4D</a> page, after the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script defer src="static/js/media-config.js?v=20261110"></script>
+  <script defer src="static/js/web-examples.js?v=20261110"></script>
+  <a href="#top" class="back-to-top" aria-label="Back to top" hidden>↑</a>
+  <script defer src="static/js/gallery.js?v=20261110"></script>
+</body>
+</html>
