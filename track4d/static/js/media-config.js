@@ -10,8 +10,8 @@ const track4dPublicMedia = 'https://huggingface.co/yslan/track4d-media/resolve/0
 window.TRACK4D_MEDIA_CONFIG = Object.freeze(window.TRACK4D_MEDIA_CONFIG || {
   videoBase: track4dUseLocalMedia ? 'static/videos/web/' : track4dPublicMedia,
   // Demo film: localhost previews through static/videos/demo/ (symlinks, not committed).
-  // Public demo: film v12 (silent) in its own HF folder (commit 83a41db). Earlier pins: v10 72aba66, v4 f1b7cb0c.
-  demoBase: track4dLocalPreview ? 'static/videos/demo/' : 'https://huggingface.co/yslan/track4d-media/resolve/83a41dbbee9c656dcda958dd1e636343c8cff8cc/project_page/media_20261110_demo_v12_silent/demo/',
+  // Public demo: film v14 (silent) in its own HF folder (commit 6a54dcc). Earlier pins: v12 83a41db, v10 72aba66, v4 f1b7cb0c.
+  demoBase: track4dLocalPreview ? 'static/videos/demo/' : 'https://huggingface.co/yslan/track4d-media/resolve/6a54dccc876c78dcc9f225a1c1eae9657059be35/project_page/media_20261127_demo_v14_silent/demo/',
   // Tiny first-frame covers ship with the page: no HF redirect before a preview.
   posterBase: 'static/posters/web/'
 });
