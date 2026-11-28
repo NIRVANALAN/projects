@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omni4D: Post-Training Video Models for Perception, Prediction and Action</title>
+  <meta name="description" content="Omni4D post-trains one video model to perceive, generate under geometric control, forecast and interpolate, by drawing depth, cameras, tracks and actions as videos.">
+  <meta name="author" content="Yushi Lan, Zihang Lai, Zeren Jiang, Runjia Li, Yiming Chen, Gabrijel Boduljak, Xingang Pan, Andrea Vedaldi">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Omni4D: Post-Training Video Models for Perception, Prediction and Action">
+  <meta property="og:url" content="https://nirvanalan.github.io/projects/omni4d/">
+  <meta property="og:image" content="https://nirvanalan.github.io/projects/omni4d/static/img/demo_poster.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="Omni4D: Post-Training Video Models for Perception, Prediction and Action">
+  <meta name="citation_author" content="Lan, Yushi">
+  <meta name="citation_author" content="Lai, Zihang">
+  <meta name="citation_author" content="Jiang, Zeren">
+  <meta name="citation_author" content="Li, Runjia">
+  <meta name="citation_author" content="Chen, Yiming">
+  <meta name="citation_author" content="Boduljak, Gabrijel">
+  <meta name="citation_author" content="Pan, Xingang">
+  <meta name="citation_author" content="Vedaldi, Andrea">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_pdf_url" content="https://nirvanalan.github.io/projects/omni4d/static/pdfs/omni4d-paper.pdf">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="stylesheet" href="static/css/project.css?v=20261124m">
+  <link rel="stylesheet" href="static/css/omni4d.css?v=20261124m">
+  <link rel="stylesheet" href="static/css/omni4d-v2.css?v=20261128a">
+</head>
+
+<body id="top" class="v2">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <aside class="contents-sidebar" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <nav>
+      <ul>
+        <li><a href="#overview">Abstract</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="#streams">01 Streams</a></li>
+        <li><a href="#perception">02 Perception</a></li>
+        <li><a href="#generation">03 Generation</a></li>
+        <li><a href="#prediction">04 Prediction</a></li>
+        <li><a href="#robot">05 Robot</a></li>
+        <li hidden><a href="#studies">06 Studies</a></li>
+        <li><a href="#results">Benchmarks</a></li>
+        <li><a href="#figures">Paper figures</a></li>
+        <li><a href="#citation">BibTeX</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <nav class="topbar" aria-label="Page sections">
+    <div class="page-width nav-inner">
+      <a class="wordmark" href="#top">Omni4D</a>
+      <div class="nav-links">
+        <a href="#overview">Abstract</a>
+        <a href="#streams">Results</a>
+        <a href="#method">Method</a>
+        <a href="#results">Benchmarks</a>
+        <a href="#citation">BibTeX</a>
+      </div>
+      <a class="nav-paper" href="static/pdfs/omni4d-paper.pdf" target="_blank" rel="noopener">Paper ↗</a>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <header class="paper-header page-width">
+      <h1><span class="project-name">Omni4D</span><span class="project-title">Post-Training Video Models<br class="wide-only"> for Perception, Prediction and Action</span></h1>
+      <div class="authors">
+        <span><a href="https://nirvanalan.github.io/" target="_blank" rel="noopener">Yushi Lan</a><sup>1*</sup></span>
+        <span><a href="https://scholar.google.com/citations?user=31eXgMYAAAAJ&amp;hl=en" target="_blank" rel="noopener">Zihang Lai</a><sup>1*</sup></span>
+        <span><a href="https://jzr99.github.io/" target="_blank" rel="noopener">Zeren Jiang</a><sup>1*</sup></span>
+        <span><a href="https://runjiali-rl.github.io/" target="_blank" rel="noopener">Runjia Li</a><sup>1*</sup></span>
+        <br class="author-break">
+        <span><a href="https://yimingc9.github.io/" target="_blank" rel="noopener">Yiming Chen</a><sup>1</sup></span>
+        <span><a href="https://gabrijel-boduljak.com/" target="_blank" rel="noopener">Gabrijel Boduljak</a><sup>1</sup></span>
+        <span><a href="https://xingangpan.github.io/" target="_blank" rel="noopener">Xingang Pan</a><sup>2</sup></span>
+        <span><a href="https://www.robots.ox.ac.uk/~vedaldi/" target="_blank" rel="noopener">Andrea Vedaldi</a><sup>1</sup></span>
+      </div>
+      <div class="affiliations">
+        <span><sup>1</sup>Visual Geometry Group, University of Oxford</span>
+        <span><sup>2</sup>Nanyang Technological University</span>
+      </div>
+      <div class="equal-contribution"><sup>*</sup>Equal contribution</div>
+      <div class="paper-links">
+        <a href="static/pdfs/omni4d-paper.pdf" target="_blank" rel="noopener"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>Paper</a>
+        <!-- TODO(yslan): arXiv and Code links once the arXiv ID and the repository exist -->
+        <a href="#demo" data-demo-link hidden><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Video</a>
+        <a href="#streams">Explore results <span aria-hidden="true">↓</span></a>
+        <a class="secondary-link" href="#perception">3D viewer <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="tldr"><span class="tldr-key">TL;DR</span>One pretrained video model <b>perceives, generates under geometric control, forecasts and interpolates</b>, with depth, cameras, tracks and robot actions drawn as videos.</p>
+      <ul class="role-key" aria-label="Colour key of the media tiles">
+        <li><i class="r-given"></i><b>Given</b>: input to the model</li>
+        <li><i class="r-gen"></i><b>Generated</b>: model output</li>
+        <li><i class="r-gt"></i><b>Ground truth</b>: dataset label or recorded video</li>
+        <li><i class="r-base"></i><b>Baseline</b>: another method</li>
+      </ul>
+    </header>
+
+    <section class="hero-teaser page-width" aria-label="Omni4D teaser">
+      <video class="teaser-loop" src="https://huggingface.co/yslan/omni4d-media/resolve/372f736c0aba95be1138166c1d7e047df0a30d85/project_page/media_20261128/omni4d_teaser_v2.mp4" poster="static/img/teaser_v2_poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Omni4D teaser, 47 seconds, no sound"></video>
+      <p class="hero-caption">Video in; depth, cameras and a 4D point cloud out. The same model also generates under control, forecasts, interpolates and follows tracks; a separate robot model acts. <a href="#demo">Full film (3:44) ↓</a></p>
+    </section>
+
+    <section id="overview" class="section alt-section">
+      <div class="page-width">
+        <p class="section-eyebrow">Abstract</p>
+        <h2>One model perceives, generates, forecasts and interpolates.</h2>
+        <p class="abstract-text">A 4D foundation model requires perception, controlled generation, forecasting, and action, yet these abilities are mostly developed in separate models. In this work, we study what it takes for one pretrained video generator to cover these tasks with minimal additions. <span class="key">Omni4D</span> represents depth, cameras, tracks, and robot actions as pixel-grounded image streams and adds DINOv3 features; each is one more stream of the same transformer, without a per-modality expert. Training assigns given, generated, or off roles across streams and time. With about 6 B200 GPU-days of post-training and under 0.03% new parameters per rendered stream, a single model then estimates depth and cameras, generates video under geometric control, forecasts, and interpolates; a separately trained robot model acts. Matched studies show that pixel-aligned streams are the better interface: a camera, track, or action drawn on the frame grid conditions video better than tokens with a separate expert network. As a ray map, the camera is also estimated and followed more accurately than with pose tokens. Sampling these roles across streams and time lets the model use given geometry and improves continuation and interpolation, while added streams pay off mainly as conditions at inference. 4D post-training is also a better start for depth forecasting than the original pretrained weights.</p>
+        
+      </div>
+    </section>
+
+    <section id="demo" class="demo page-width" data-demo hidden aria-label="Omni4D demo film">
+      <div class="demo-player">
+        <video playsinline controls preload="metadata" aria-label="Omni4D demo film, no sound"></video>
+      </div>
+    </section>
+
+
+    
+
+    <section class="teaser page-width" aria-labelledby="teaser-title">
+      <h2 id="teaser-title" class="visually-hidden">Omni4D teaser</h2>
+      <figure>
+        <a href="static/img/teaser.webp" data-zoom data-zoom-alt="Paper Figure 1 at full resolution"><img src="static/img/teaser.webp" alt="Paper Figure 1: perceive, control, forecast, interpolate, act and steer, each with held-out examples" width="2200" height="662"></a>
+      </figure>
+      <p class="teaser-caption"><strong>One recipe, many tasks</strong> (paper Fig. 1). Blue: given; orange: generated. In the galleries, the colour swatch on every tile marks its role: given, generated, ground truth or baseline.</p>
+    </section>
+
+    <section id="method" class="section">
+      <div class="page-width">
+        <p class="section-eyebrow">How it works</p>
+        <h2>Pixel-grounded streams in one shared video transformer.</h2>
+        <p class="section-intro">The frozen VAE encodes RGB and the rendered modalities; DINOv3 features enter directly. Streams share attention and feed-forward weights, with separate input and output layers and diffusion-time conditioning; no modality expert or duplicate trunk is added.</p>
+        <figure class="pipeline-figure" hidden>
+          <div class="method-video" data-method-figure><img src="static/img/method.webp" alt="Paper Figure 3: video, DINOv3, depth, ray map, track video and action video streams pass through the VAE or DINOv3 encoders into a shared video diffusion transformer and are decoded back" width="2400" height="932"><span class="method-focus" data-method-focus hidden></span></div>
+          <figcaption><strong>Paper Fig. 3.</strong> All streams share the attention and feed-forward weights; only the input and output layers and the diffusion-time conditioning are per stream, with no modality expert. Outer blocks (L<sub>b</sub>, L<sub>t</sub>) attend within streams, and joint blocks (L<sub>j</sub>) connect them. Blue/orange: given/generated; x<sup>s</sup> denotes the latents; shaded actions belong to the separate robot model.</figcaption>
+        </figure>
+        <h3 class="gallery-subheading">Every task is an assignment of roles</h3>
+        <p class="section-intro">Training draws, for every stream and frame, whether it is given, generated or off (modality forcing). At inference a task is one choice of roles; pick a task to see which streams go in and which come out, or click the cells to set your own.</p>
+        <div class="roles-widget" data-roles-widget></div>
+      </div>
+    </section>
+
+    <section id="streams" class="section">
+      <div class="gallery-width">
+        <p class="section-eyebrow">01 / Representation</p>
+        <h2>Every modality becomes a video</h2>
+        <p class="section-intro"><strong>The key idea:</strong> depth, cameras, point tracks and robot actions are drawn as videos on the RGB pixel grid, so the pretrained video model encodes and generates them like RGB, without a new expert network. Below is one window per dataset as the model receives it in training (dataset labels, not model output):</p>
+        <ul class="stream-key">
+          <li><b>Depth</b>: log-depth of every pixel (shown in the paper&rsquo;s color key).</li>
+          <li><b>Ray map</b>: the viewing ray of every pixel in camera 0&rsquo;s frame, as color; the central rectangle stores the camera position.</li>
+          <li><b>Track video</b>: each tracked point drawn at its current position, colored by its 3D position in frame 0.</li>
+          <li><b>DINOv3</b>: semantic features of each image patch (three PCA components as color).</li>
+          <li><b>Action video</b> (robot model only): the gripper pose drawn as a glyph in the head-camera view.</li>
+        </ul>
+        <div data-gallery="g01"></div>
+      </div>
+    </section>
+
+    <section id="perception" class="section">
+      <div class="gallery-width">
+        <p class="section-eyebrow">02 / Perception</p>
+        <h2>Video in, depth and cameras out</h2>
+        <p class="section-intro">From the video alone, Omni4D generates depth and a ray map for every frame; the cameras are decoded from the ray map. The 3D view fuses all frames and builds up as the video plays. What each run was given is stated on its case.</p>
+        <div data-gallery="g02"></div>
+        <p class="table-note">On the STream3R benchmarks Omni4D does not yet match the best generative reconstructors in depth or camera pose, with about two orders of magnitude less training compute (paper Tab. 5).</p>
+      </div>
+    </section>
+
+    <section id="generation" class="section">
+      <div class="gallery-width">
+        <p class="section-eyebrow">03 / Controlled generation</p>
+        <h2>Video that follows given geometry</h2>
+        <p class="section-intro">The same model generates video from frame 0 when depth, a camera path or a track video is given. The baselines are released systems, run zero-shot.</p>
+
+        <h3><span class="sub-num">3.1</span>Real scenes: frame 0, its depth and a camera path</h3>
+        <div data-gallery="g03r"></div>
+        <p class="table-note">Omni4D follows the camera more accurately than Holo4D and Vista4D at similar image quality (paper Tab. 4, 87 scenes). Each case also has the views &ldquo;Camera only&rdquo; (against CameraCtrl) and &ldquo;Omni4D variants&rdquo;.</p>
+
+        <h3><span class="sub-num">3.2</span>Given the depth of every frame</h3>
+        <div data-gallery="g03"></div>
+        <p class="table-note">Given every frame's depth, Omni4D generates clearly better video than the depth control of Wan2.2-Fun (+3.25 dB over 22 held-out windows).</p>
+
+<div hidden>
+        <h3><span class="sub-num">3.3</span>Given a camera path</h3>
+        <div data-gallery="g04"></div>
+        <p class="table-note">With the camera alone the scale is free, and Lyra 2 follows the path more closely than Omni4D. Given frame 0&rsquo;s depth reprojected (3.1), Omni4D is level with Lyra 2 in image quality and ahead in camera error.</p>
+        </div>
+
+        <h3><span class="sub-num">3.3</span>New camera paths from one frame</h3>
+        <div data-gallery="g04e"></div>
+        <p class="table-note">New camera paths from one frame: the camera read back from the generated video is within 0.1&deg; of the given path (21 frames). No ground truth exists for a new path.</p>
+
+        <h3><span class="sub-num">3.4</span>Steering with a track video</h3>
+        <div data-gallery="g05"></div>
+        <p class="table-note">Same frame 0 and seed, with and without the track video: with it, the arm and the people move as drawn (+5.0 dB over 22 held-out windows).</p>
+
+        <div hidden>
+        <h3><span class="sub-num">3.6</span>Editing motion</h3>
+        <div data-gallery="g05e"></div>
+        <p class="table-note"><strong>What it shows.</strong> Shifting the given tracks shifts the generated motion by about the same amount (15–21 px for a 20-px shift); because every track moves, it reads like a camera pan. Same frame 0, seed and noise as the unedited sample; a time-reversed edit is under <a href="#limitations">Limitations</a>. The Syn4D cases add a reversed edit; their camera is generated, so the shifted run pans with the tracks (it moves 24 px by frame 20, as commanded). In the last case the original camera path is given as well, so the view holds and the figures move with the shifted tracks; no unedited sample of that run is stored.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="prediction" class="section">
+      <div class="gallery-width">
+        <p class="section-eyebrow">04 / Prediction</p>
+        <h2>Forecasting and continuing</h2>
+        <p class="section-intro">Roles can also differ across frames: given frames condition, the others are generated, together with their depth.</p>
+
+        <h3><span class="sub-num">4.1</span>Forecasting Cityscapes</h3>
+        <div data-gallery="g06"></div>
+        <p class="table-note">Depth forecasts on Cityscapes. Cases labelled &ldquo;forecasting fine-tune&rdquo; use the paper&rsquo;s depth-forecasting fine-tune; the general checkpoint alone trails dedicated forecasters.</p>
+
+        <h3><span class="sub-num">4.2</span>Continuing a video</h3>
+        <div data-gallery="g07"></div>
+        <p class="table-note">Continuations of given frames, with the depth of every frame. Drawing roles over time in training raises PSNR by 1.5 dB when nine frames are given; against the released base model, Omni4D is level.</p>
+
+        <div hidden>
+        <h3><span class="sub-num">4.3</span>Between the first and last frames</h3>
+        <div data-gallery="g08"></div>
+        <p class="table-note">Given the first and last frames, Omni4D is on par with the dedicated interpolators RIFE and Wan2.2-Fun-InP; the differences are not significant.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="robot" class="section">
+      <div class="gallery-width">
+        <p class="section-eyebrow">05 / Robot (separate model)</p>
+        <h2>The action, drawn as a video</h2>
+        <p class="section-intro">A separate robot model (Wan2.2 TI2V-5B, trained on RoboTwin 2.0) draws the action as a video: each gripper&rsquo;s pose is a glyph in the camera view. We compare it with the usual sparse action vector and its action expert, trained the same way.</p>
+
+        <div hidden>
+        <h3><span class="sub-num">5.1</span>World model: video from a given action</h3>
+        <p class="section-intro">Given frame 0 and the true action of the next 32 control steps, each model predicts the next 8 frames. Left to right: ground truth, action-video model, sparse action + expert.</p>
+        <div data-gallery="g10"></div>
+        <p class="table-note">As a world model, the action video predicts the video better than the sparse action (+2.3 dB) and depends far more on the given action.</p>
+        </div>
+
+        <h3><span class="sub-num">5.1</span>Policy: closed-loop rollouts</h3>
+        <p class="section-intro">The action-video model run as a policy in simulation: it generates the action video, which is read back to gripper poses and executed. Head camera and two wrist cameras.</p>
+        <div data-gallery="g11"></div>
+        <p class="table-note">Successful rollouts of the action-video policy. As a policy it is level with the sparse action and its expert (68.4% against 64.0% of episodes; not significant over tasks).</p>
+      </div>
+    </section>
+
+    <section id="studies" class="section" hidden>
+      <div class="gallery-width">
+        <p class="section-eyebrow">06 / Matched studies</p>
+        <h2>Interface, roles and initialization, one change at a time</h2>
+        <p class="section-intro">Each study trains its variants from the same weights, on the same data and for the same number of updates, so that they differ only in the choice under study (the smaller Wan2.2 TI2V-5B unless stated). An interface comparison changes the whole input and output package, so its result cannot be attributed to pixel alignment alone. The numbers are in the <a href="#results">tables below</a>.</p>
+
+        <div data-study="st_interface" hidden>
+          <h3><span class="sub-num">6.1</span>Pixel-grounded versus sparse interfaces</h3>
+          <p class="section-intro">A stream drawn on the pixel grid against sparse tokens, optionally processed by a separate 1B-parameter transformer (an expert). Conditioning on the pixel-grounded stream gives the best video for cameras, tracks and actions, by 1.5 to 4.8 dB, with only about 1M added parameters. As a ray map, the camera is also estimated 1 to 2° more accurately than with pose tokens, and generated videos follow a given camera more closely (paper Tab.&nbsp;1). Below: held-out windows where the difference is clear; the first eight condition on the camera, the last four on point tracks. Each variant was trained once, for 5,000 updates.</p>
+          <div data-gallery="st_interface"></div>
+        </div>
+
+        <div data-study="st_roles" hidden>
+          <h3><span class="sub-num">6.2</span>Modality forcing over streams and time</h3>
+          <p class="section-intro">Only the model that samples every role can fully use given geometry: with depth and camera given, sampling roles on the first frame only, or training one fixed task, loses 2.4 and 4.8 dB. Letting roles also vary over frames improves the continuation of a nine-frame prefix and the interpolation between two frames by 1.5 dB or more; shorter prefixes are level (paper Tab.&nbsp;2). Below: the role-sampling variants given depth and camera, then the two temporal study models on continuation and interpolation; held-out windows where the difference is clear.</p>
+          <div data-gallery="st_roles"></div>
+        </div>
+
+        <div data-study="st_init" hidden>
+          <h3><span class="sub-num">6.3</span>Post-training as an initialization</h3>
+          <p class="section-intro">Fine-tuned for depth forecasting with the same recipe, the post-trained model reaches about 10% lower error at both horizons than the original pretrained weights, and matches their final accuracy with three quarters of the fine-tuning compute. A robot policy does not benefit (paper Tab.&nbsp;3).</p>
+          <div data-gallery="st_init"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="section">
+      <div class="page-width">
+        <p class="section-eyebrow">Benchmarks</p>
+        <h2>Numbers from the paper</h2>
+        <p class="section-intro">The paper's tables, one task at a time. Shaded rows are Omni4D, grey rows are references; bold and underline mark the best and second best where the paper marks them. Protocols are in the appendix of the paper.</p>
+        <div class="tables-grid">
+          <div>
+            <h3>Pixel-grounded versus sparse interfaces <span class="tab-ref">Tab. 1</span></h3>
+            <div class="results-table" role="region" aria-label="Interface study" tabindex="0"><table>
+              <thead><tr><th></th><th></th><th colspan="2">Video (dB ↑)</th><th></th></tr><tr><th>Representation</th><th>Params</th><th>given</th><th>frame 0</th><th>Read / Follow · SR</th></tr></thead>
+              <tbody>
+                <tr class="block"><td colspan="5">Camera (110 windows); last column: Read / Follow (° ↓)</td></tr>
+                <tr class="ours"><td>Ray map</td><td>1.2M</td><td><b>17.63</b></td><td><b>16.16</b></td><td><b>4.38</b> / <b>1.40</b></td></tr>
+                <tr><td>Pose tokens</td><td>0.08M</td><td>16.04</td><td>16.04</td><td>6.34 / 2.85</td></tr>
+                <tr><td>Pose tokens + expert</td><td>1.02B</td><td>16.16</td><td>15.99</td><td>5.49 / 2.62</td></tr>
+                <tr class="ref"><td>Video only (ref.)</td><td>–</td><td>–</td><td>16.05</td><td></td></tr>
+                <tr class="block"><td colspan="5">Tracks (12 windows)</td></tr>
+                <tr class="ours"><td>Track video</td><td>1.2M</td><td><b>20.03</b></td><td><b>15.40</b></td><td></td></tr>
+                <tr><td>Traj. tokens</td><td>0.04M</td><td>14.54</td><td>14.47</td><td></td></tr>
+                <tr><td>Traj. tokens + expert</td><td>1.02B</td><td>15.28</td><td>15.26</td><td></td></tr>
+                <tr class="ref"><td>Repeat frame 0 (ref.)</td><td>–</td><td>16.69</td><td>–</td><td></td></tr>
+                <tr class="block"><td colspan="5">Action (294 windows); last column: SR (% ↑)</td></tr>
+                <tr class="ours"><td>Action video</td><td>1.2M</td><td><b>26.76</b></td><td>–</td><td><b>45.6</b></td></tr>
+                <tr><td>Action tokens</td><td>0.14M</td><td>24.88</td><td>–</td><td>28.1</td></tr>
+                <tr><td>Sparse + expert</td><td>1.02B</td><td>24.32</td><td>–</td><td><b>45.6</b></td></tr>
+              </tbody></table></div>
+            <p class="table-note">A stream drawn on the pixel grid (shaded) against sparse tokens, with and without a 1B-parameter expert, on Wan2.2 at 5,000 updates. Video: PSNR with the modality given, or from frame 0 alone. Read: rotation error of a camera generated from video; Follow: rotation error read back from a video generated with the camera; SR: closed-loop success. Grey: references. Bold: best per block.</p>
+          </div>
+          <div>
+            <h3>Modality forcing over streams and time <span class="tab-ref">Tab. 2</span></h3>
+            <div class="results-table" role="region" aria-label="Role sampling" tabindex="0"><table>
+              <thead><tr><th>Training roles</th><th>F0+D+C</th><th>F0+D</th><th>F0+C</th><th>F0 → all</th></tr></thead>
+              <tbody>
+                <tr><td>Fixed joint task</td><td>16.69</td><td>16.21</td><td>15.29</td><td>15.76</td></tr>
+                <tr><td>Frame-0 roles only</td><td>19.15</td><td>18.99</td><td>16.03</td><td><b>15.93</b></td></tr>
+                <tr class="ours"><td>Every role</td><td><b>21.52</b></td><td><b>21.33</b></td><td><b>17.49</b></td><td>15.58</td></tr>
+              </tbody>
+              <thead><tr><th>Training draw</th><th>Frame 0</th><th>First 5</th><th>First 9</th><th>First, last</th></tr></thead>
+              <tbody>
+                <tr><td>Whole window only</td><td>15.03</td><td>16.67</td><td>17.79</td><td>16.85</td></tr>
+                <tr class="ours"><td>+ temporal patterns</td><td><b>15.11</b></td><td><b>16.95</b></td><td><b>19.30</b></td><td><b>18.60</b></td></tr>
+              </tbody></table></div>
+            <p class="table-note">Video PSNR (dB). Top (Wan2.2): given geometry to video, and the joint task (F0: frame 0; D, C: depth, camera on every frame); only the variant trained with every role makes full use of given depth and camera. Bottom (Cosmos 3 Nano): given video frames to the rest; letting roles also vary over frames improves continuing a video and interpolating between its first and last frames. Bold: best per column and block.</p>
+          </div>
+        </div>
+
+        <h3>Controlled generation on real DL3DV scenes <span class="tab-ref">Tab. 4</span></h3>
+        <div class="results-table" role="region" aria-label="Controlled generation on DL3DV" tabindex="0"><table>
+          <thead><tr><th>Method</th><th>LPIPS ↓</th><th>Imag. ↑</th><th>Depth ↓</th><th>ATE ↓</th><th>RPE-T ↓</th><th>RPE-R ↓</th></tr></thead>
+          <tbody>
+            <tr class="block"><td colspan="7">Depth of frame 0 and camera given</td></tr>
+            <tr><td>Holo4D</td><td><u>0.167</u></td><td>0.661</td><td>0.107</td><td><u>5.33</u></td><td><u>24.24</u></td><td>0.271</td></tr>
+            <tr><td>Vista4D</td><td>0.176</td><td><u>0.692</u></td><td>0.106</td><td>9.12</td><td>27.73</td><td><u>0.217</u></td></tr>
+            <tr class="ours"><td>Omni4D</td><td><b>0.160</b></td><td><b>0.740</b></td><td>0.096</td><td><b>4.01</b></td><td><b>14.68</b></td><td><b>0.149</b></td></tr>
+            <tr class="ref"><td>&nbsp;&nbsp;no reprojection</td><td>0.341</td><td>0.737</td><td>0.201</td><td>31.80</td><td>53.65</td><td>0.495</td></tr>
+            <tr class="ref"><td>&nbsp;&nbsp;every frame's depth</td><td>0.145</td><td>0.741</td><td>0.061</td><td>3.61</td><td>14.68</td><td>0.149</td></tr>
+            <tr class="block"><td colspan="7">Camera only (scale undetermined)</td></tr>
+            <tr class="ref"><td>Copy frame 0</td><td>–</td><td>–</td><td>–</td><td>234.5</td><td>733.7</td><td>1.176</td></tr>
+            <tr><td>CameraCtrl</td><td>–</td><td>0.632</td><td>–</td><td><b>18.77</b></td><td><b>45.50</b></td><td><b>0.340</b></td></tr>
+            <tr class="ours"><td>Omni4D</td><td>–</td><td><b>0.740</b></td><td>–</td><td>29.33</td><td>54.48</td><td>0.491</td></tr>
+          </tbody></table></div>
+        <p class="table-note">87 held-out DL3DV scenes, first 21 frames; frames 1–20 scored. Given frame 0's depth and the camera, Omni4D follows the camera more accurately than Holo4D and Vista4D, with a lower LPIPS and a higher VBench imaging quality (Imag.); depth errors (AbsRel, read back from the generated video) are level. With the camera alone, the scale is undetermined and Omni4D trails CameraCtrl. ATE×100, RPE-T×1000, RPE-R in degrees. Grey: references and ablations of Omni4D; bold/underline: best and second best per block.</p>
+
+        <h3>4D perception from video <span class="tab-ref">Tab. 5</span></h3>
+        <div class="results-table" role="region" aria-label="Perception benchmark" tabindex="0"><table>
+          <thead><tr><th></th><th></th><th colspan="3">Depth (AbsRel ↓)</th><th colspan="3">Pose (ATE×100 ↓)</th></tr>
+          <tr><th>Method</th><th>GPU-days</th><th>Bonn</th><th>KITTI</th><th>Sintel</th><th>7-Scenes</th><th>NRGBD</th><th>TUM-dyn.</th></tr></thead>
+          <tbody>
+            <tr class="ref"><td>DA3</td><td>1,280</td><td>0.064</td><td>0.039</td><td>0.214</td><td>0.31</td><td>0.14</td><td>1.01</td></tr>
+            <tr class="ref"><td>VGGT-Ω</td><td>896<sup>†</sup></td><td>0.058</td><td>0.029</td><td>0.097</td><td>0.33</td><td>0.14</td><td>0.33</td></tr>
+            <tr class="ref"><td>GenCeption</td><td>768<sup>†</sup></td><td>0.059</td><td>0.047</td><td>0.186</td><td>0.93<sup>∗</sup></td><td>1.70<sup>∗</sup></td><td>1.84<sup>∗</sup></td></tr>
+            <tr class="group-start"><td>GeometryCrafter</td><td>24</td><td><u>0.063</u></td><td><b>0.047</b></td><td><b>0.196</b></td><td>–</td><td>–</td><td>–</td></tr>
+            <tr><td>Geo4D</td><td>28</td><td><b>0.059</b></td><td><u>0.076</u></td><td>0.303</td><td>0.95</td><td><u>0.95</u></td><td>2.97</td></tr>
+            <tr><td>Aether</td><td>1,120</td><td>0.079</td><td><u>0.076</u></td><td><u>0.258</u></td><td><b>0.45</b></td><td><b>0.88</b></td><td><b>1.12</b></td></tr>
+            <tr class="ours"><td>Omni4D</td><td>5.7</td><td>0.066</td><td><u>0.076</u></td><td>0.312</td><td><u>0.72</u></td><td>1.33</td><td><u>1.90</u></td></tr>
+          </tbody></table></div>
+        <p class="table-note">Deterministic estimators (grey, reference) and generative reconstructors on the STream3R benchmarks, without ground-truth intrinsics. Omni4D trails the best generative reconstructors but has the smallest budget, two orders of magnitude below DA3 and Aether. GPU-days are reported budgets on different hardware (<sup>†</sup>assumed training time); <sup>∗</sup>decoded with GenCeption's released camera read-out, unsmoothed like every other row (decoded with our decoder: 0.95 / 1.66 / 1.72); with its trajectory smoothing it reaches 0.75 / 0.97 / 1.53, and Omni4D, decoded and smoothed the same way, 0.68 / 1.12 / 1.71. Bold/underline: best/second best among generative methods.</p>
+
+        <div class="tables-grid">
+          <div>
+            <h3>Controlled generation on held-out windows of training sources <span class="tab-ref">Supp. Tab. S12</span></h3>
+            <div class="results-table" role="region" aria-label="Controlled generation on held-out windows" tabindex="0"><table>
+              <thead><tr><th>Method</th><th>PSNR ↑</th><th>LPIPS ↓</th><th>Depth ↓</th><th>RotErr ↓</th></tr></thead>
+              <tbody>
+                <tr class="block"><td colspan="5">Camera given</td></tr>
+                <tr><td>CameraCtrl (SVD-XT)</td><td>18.19</td><td>0.323</td><td>–</td><td>0.81</td></tr>
+                <tr><td>Wan2.2-Fun camera</td><td>17.53</td><td>0.328</td><td>–</td><td>0.99</td></tr>
+                <tr><td>Lyra 2</td><td><b>19.69</b></td><td><b>0.261</b></td><td>–</td><td><b>0.13</b></td></tr>
+                <tr class="ours"><td>Omni4D, Cosmos 3 Nano</td><td>18.92</td><td>0.289</td><td>–</td><td><u>0.67</u></td></tr>
+                <tr class="ours"><td>Omni4D, Wan2.2</td><td><u>19.46</u></td><td><u>0.280</u></td><td>–</td><td>1.42</td></tr>
+                <tr class="block"><td colspan="5">Depth of every frame given</td></tr>
+                <tr><td>Wan2.2-Fun depth</td><td>20.33</td><td>0.244</td><td><u>0.309</u></td><td>–</td></tr>
+                <tr class="ours"><td>Omni4D, Cosmos 3 Nano</td><td><b>23.58</b></td><td><b>0.168</b></td><td><b>0.298</b></td><td>–</td></tr>
+                <tr class="ours"><td>Omni4D, Wan2.2</td><td><u>22.34</u></td><td><u>0.202</u></td><td>0.314</td><td>–</td></tr>
+                <tr class="block"><td colspan="5">Depth of frame 0 and camera given</td></tr>
+                <tr class="ref"><td>Warp frame 0</td><td>18.66</td><td>0.324</td><td>0.435</td><td>0.72</td></tr>
+                <tr><td>Lyra 2</td><td><b>21.51</b></td><td><b>0.213</b></td><td><b>0.378</b></td><td><b>0.19</b></td></tr>
+                <tr><td>Vista4D</td><td>18.49</td><td>0.313</td><td>0.452</td><td><u>0.48</u></td></tr>
+                <tr class="ours"><td>Omni4D, Cosmos 3 Nano</td><td><u>19.21</u></td><td><u>0.280</u></td><td><u>0.423</u></td><td>0.77</td></tr>
+                <tr class="block"><td colspan="5">Depth of every frame and camera given</td></tr>
+                <tr class="ours"><td>Omni4D, Cosmos 3 Nano</td><td><b>23.82</b></td><td><b>0.160</b></td><td><b>0.281</b></td><td><b>0.38</b></td></tr>
+                <tr class="ours"><td>Omni4D, Wan2.2</td><td><u>22.59</u></td><td><u>0.192</u></td><td><u>0.308</u></td><td><u>0.55</u></td></tr>
+              </tbody></table></div>
+            <p class="table-note">22 held-out windows of training sources (video from frame 0 and given geometry); the baselines run zero-shot. Depth AbsRel and rotation error (degrees) are read back from the generated video. With the camera alone the scene scale is undetermined, so PSNR and LPIPS depend on each method's scale convention; rotation error is scale-free. Repeating frame 0 gives 18.17 dB. Bold/underline: best/second best per block.</p>
+          </div>
+          <div>
+            <h3>Depth forecasting on Cityscapes <span class="tab-ref">Tab. 3</span></h3>
+            <div class="results-table" role="region" aria-label="Depth forecasting" tabindex="0"><table>
+              <thead><tr><th></th><th colspan="2">Short</th><th colspan="2">Mid</th></tr><tr><th>Method</th><th>AbsRel ↓</th><th>δ<sub>1.25</sub> ↑</th><th>AbsRel ↓</th><th>δ<sub>1.25</sub> ↑</th></tr></thead>
+              <tbody>
+                <tr class="ref"><td>Copy measured depth<sup>†</sup></td><td>0.114</td><td>0.889</td><td>0.169</td><td>0.796</td></tr>
+                <tr><td>DINO-Foresight</td><td><u>0.121</u></td><td>0.843</td><td><u>0.136</u></td><td><u>0.819</u></td></tr>
+                <tr><td>VFMF</td><td>0.136</td><td>0.809</td><td>0.148</td><td>0.790</td></tr>
+                <tr><td>VGGT-World<sup>‡</sup></td><td>0.127</td><td><u>0.845</u></td><td>0.159</td><td>0.787</td></tr>
+                <tr class="ours"><td>Omni4D</td><td>0.157</td><td>0.828</td><td>0.178</td><td>0.796</td></tr>
+                <tr><td>Cosmos 3 Nano, fine-tune<sup>§</sup></td><td>0.119</td><td>0.873</td><td>0.144</td><td>0.833</td></tr>
+                <tr class="ours"><td>Omni4D, fine-tune</td><td><b>0.107</b></td><td><b>0.887</b></td><td><b>0.129</b></td><td><b>0.853</b></td></tr>
+              </tbody></table></div>
+            <p class="table-note">500 Cityscapes validation snippets, following VFMF. The four-source forecasting fine-tune started from Omni4D (last row) is ahead of the same fine-tune from the original weights (<sup>§</sup>control, unranked) at both horizons; its lead over the baselines depends on how non-positive depths are scored. <sup>†</sup>Copies the last observed stereo depth; <sup>‡</sup>uses two input frames, others four. All methods except the copy train on Cityscapes; mixtures differ. Bold/underline: best/second best, reference excluded.</p>
+            <h3>Interpolation <span class="tab-ref">Tab. 6</span></h3>
+            <div class="results-table" role="region" aria-label="Interpolation" tabindex="0"><table>
+              <thead><tr><th>Method</th><th>Given frames</th><th>PSNR (dB) ↑</th></tr></thead>
+              <tbody>
+                <tr class="ref"><td>Repeat frame 0</td><td>0</td><td>15.49</td></tr>
+                <tr class="ref"><td>Linear blend</td><td>0, 17</td><td>18.82</td></tr>
+                <tr><td>RIFE v4.25</td><td>0, 17</td><td>19.23</td></tr>
+                <tr><td>Wan2.2-Fun-5B-InP</td><td>0, 17–20</td><td>19.18</td></tr>
+                <tr class="ours"><td>Omni4D</td><td>0, 17–20</td><td>19.13</td></tr>
+              </tbody></table></div>
+            <p class="table-note">Given the first and the last frames of a 21-frame window; PSNR on frames 9–16 of 22 held-out windows. Omni4D is on par with RIFE and Wan2.2-Fun-InP, which both run zero-shot. Grey: references without a learned model.</p>
+            <h3>The action as a video on RoboTwin 2.0 <span class="tab-ref">Tab. 7</span></h3>
+            <div class="results-table" role="region" aria-label="Robot action interfaces" tabindex="0"><table>
+              <thead><tr><th></th><th colspan="4">Policy success (% ↑)</th><th>World model</th></tr><tr><th>Action</th><th>Clean</th><th>Rand.</th><th>All</th><th>Dev.</th><th>PSNR (dB ↑)</th></tr></thead>
+              <tbody>
+                <tr><td>Flex-π</td><td>66.3</td><td>61.6</td><td>64.0</td><td>84.4</td><td>25.96</td></tr>
+                <tr class="ours"><td>Action video (Omni4D)</td><td>70.6</td><td>66.2</td><td>68.4</td><td>81.3</td><td><b>28.26</b></td></tr>
+              </tbody></table></div>
+            <p class="table-note">The action video against Flex-π's sparse action and action expert. Policy success on 42 final tasks, clean and randomized (829 and 792 episodes), and on 160 development episodes (Dev.); the policies are level (p = 0.17 over tasks). World model: PSNR given the true action, 294 windows; the action video is the stronger world model. Both are trained with Flex-π's recipe for 12,000 updates. Bold: higher PSNR.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="takeaway" class="section" hidden>
+      <div class="page-width">
+        <p class="section-eyebrow">Takeaway</p>
+        <h2>Three findings on post-training a video prior for 4D.</h2>
+        <blockquote class="takeaway-quote">Pixel-aligned streams with modality forcing let one pretrained video transformer perceive, generate under geometric control, forecast and interpolate, with under 0.03% new parameters per stream.</blockquote>
+        <ol class="takeaway-points takeaway-list">
+          <li><strong>Pixel-aligned streams are the better interface.</strong> Cameras, tracks and actions drawn on the frame grid condition video better than tokens, by 1.5 to 4.8 dB, at about 1M added parameters per stream against 1B for a token expert. As a ray map, the camera is also estimated and followed more accurately than with pose tokens, and an action drawn as video gives a stronger action-conditioned world model.</li>
+          <li><strong>Modality forcing over streams and time is what makes the streams usable.</strong> Sampling every role lets the model use given geometry: given depth and cameras raise video to 21.5 dB, against 19.2 dB with roles on frame 0 only and 16.7 dB with one fixed task. Drawing roles over time likewise improves continuation and interpolation. Added streams pay off mainly as conditions at inference.</li>
+          <li><strong>4D post-training is a better start for depth forecasting.</strong> A depth-forecasting fine-tune started from the post-trained model has about 10% lower error at both horizons than the same fine-tune from the original pretrained weights, and is ahead of dedicated depth forecasters (that ranking depends on how non-positive depths are scored). A robot policy, however, does not benefit.</li>
+        </ol>
+      </div>
+    </section>
+
+    
+
+    <section id="figures" class="section fig-index">
+      <div class="page-width">
+        <p class="section-eyebrow">Find a paper figure</p>
+        <p class="section-intro">Where the examples of each paper figure appear on this page; a link opens the example in its gallery.</p>
+        <div data-fig-index></div>
+      </div>
+    </section>
+
+    <section id="related" class="section closing" hidden>
+      <div class="page-width">
+        <h2>Related and concurrent work</h2>
+        <ul class="concurrent-list closing-copy">
+          <li><strong>Joint 4D models.</strong> Aether and One4D combine reconstruction and generation in one model.</li>
+          <li><strong>Video models for geometry and tracks.</strong> GenCeption, Geo4D and GeometryCrafter estimate geometry with video models; Track4D writes dense 3D tracks as video. Omni4D's perception protocol is STream3R's.</li>
+          <li><strong>Camera and geometry control.</strong> Holo4D, Vista4D, Lyra 2, CameraCtrl and Wan2.2-Fun; the controlled-generation protocol follows Holo4D.</li>
+          <li><strong>Forecasting.</strong> VFMF, DINO-Foresight and VGGT-World; the Cityscapes protocol follows VFMF.</li>
+          <li><strong>Robot actions.</strong> Flex-π and Fast-WAM (sparse action with an action expert), on RoboTwin 2.0.</li>
+          <li><strong>Training roles.</strong> Modality forcing (Duisterhof et al.) samples which modalities are given.</li>
+        </ul>
+        <p class="closing-copy">Citations are in the paper.</p>
+      </div>
+    </section>
+
+    <section id="acknowledgements" class="section closing">
+      <div class="page-width">
+        <h2>Acknowledgements</h2>
+        <p class="closing-copy">This research was supported by ERC CoG UNION (101001212) and a Royal Society Faraday Discovery Fellowship (FDF\S2\251003). We thank the Isambard-AI supercomputer for supporting this project.</p>
+      </div>
+    </section>
+
+    <section id="citation" class="section closing">
+      <div class="page-width">
+        <h2>BibTeX</h2>
+        <div class="bibtex">
+          <button type="button" data-copy-bibtex aria-live="polite">Copy</button>
+          <pre id="bibtex"><code>@article{lan2026omni4d,
+  title   = {{Omni4D}: Post-Training Video Models for
+             Perception, Prediction and Action},
+  author  = {Lan, Yushi and Lai, Zihang and Jiang, Zeren and Li, Runjia and
+             Chen, Yiming and Boduljak, Gabrijel and Pan, Xingang and
+             Vedaldi, Andrea},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="text-width">
+      <p>Visual identity: <a href="https://nirvanalan.github.io/">Yushi Lan</a>. Layout: the <a href="https://nirvanalan.github.io/projects/holo4d/">Holo4D</a> page, after the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>.</p>
+    </div>
+  </footer>
+
+  <a href="#top" class="back-to-top" aria-label="Back to top" hidden>↑</a>
+  <script src="static/js/omni4d-data.js?v=20261124m"></script>
+  <script src="static/js/omni4d-viewer.js?v=20261124m"></script>
+  <script src="static/js/omni4d-gallery.js?v=20261124m"></script>
+  <script src="static/js/omni4d-bts.js?v=20261124m"></script>
+  <script src="static/js/omni4d-roles.js?v=20261124m"></script>
+  <script src="static/js/omni4d-bench-tabs.js?v=20261128a"></script>
+</body>
+</html>

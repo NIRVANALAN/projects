@@ -1,0 +1,1 @@
+Inter (fonts/inter-*.woff2, subset): SIL Open Font License 1.1, Copyright the Inter Project Authors, https://github.com/rsms/inter, https://openfontlicense.org

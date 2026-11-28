@@ -1,0 +1,22 @@
+/* index_v2 (2026-11-28), after the UGG page: centred section heads with a short accent bar, thin rules between
+   sections, framed figures, a narrower abstract, and the paper's tables as tabs. Scoped to body.v2. */
+.v2 .section, .v2 .alt-section { background: transparent; }
+.v2 main > section + section { border-top: 1px solid var(--line); }
+.v2 .section > .page-width > .section-eyebrow, .v2 .section > .gallery-width > .section-eyebrow { text-align: center; }
+.v2 .section > .page-width > h2, .v2 .section > .gallery-width > h2 { text-align: center; }
+.v2 .section > .page-width > h2::before, .v2 .section > .gallery-width > h2::before {
+  content: ""; display: block; width: 34px; height: 3px; border-radius: 2px; margin: 0 auto 16px;
+  background: linear-gradient(90deg, var(--given), var(--gen)); }
+.v2 .section > .page-width > .section-intro, .v2 .section > .gallery-width > .section-intro {
+  text-align: center; max-width: 72ch; margin-left: auto; margin-right: auto; }
+.v2 #overview .abstract-text { max-width: 70ch; margin: 0 auto; font-size: 17.5px; line-height: 1.7; text-align: left; }
+.v2 .teaser figure, .v2 .pipeline-figure { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: #fff; }
+.v2 .teaser figure img, .v2 .pipeline-figure img { border-radius: 5px; }
+/* benchmarks as tabs (omni4d-bench-tabs.js); without JS every table stays visible */
+.v2 .bm-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0 22px; }
+.v2 .bm-tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px;
+  font: inherit; font-size: 14px; color: var(--text); cursor: pointer; }
+.v2 .bm-tabs button[aria-selected="true"] { background: #222; color: #fff; border-color: #222; }
+.v2 .bm-panel[hidden] { display: none; }
+.v2 .bm-panel { max-width: 860px; margin: 0 auto; }
+.v2 .bm-src { margin-top: 10px; font-size: 14px; text-align: right; }
